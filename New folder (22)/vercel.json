@@ -1,0 +1,36 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "sahayata_backend": {
+      "root": ".",
+      "framework": "express",
+      "entrypoint": "server/index.ts"
+    },
+    "sahayata_frontend": {
+      "root": ".",
+      "framework": "vite",
+      "buildCommand": "npm run build:client",
+      "outputDirectory": "dist"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": {
+        "service": "sahayata_backend"
+      }
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": {
+        "service": "sahayata_backend"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "sahayata_frontend"
+      }
+    }
+  ]
+}

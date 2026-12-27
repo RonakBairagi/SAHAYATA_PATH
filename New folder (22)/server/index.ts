@@ -15,9 +15,15 @@ app.use((_req, res, next) => {
   next();
 });
 
+const allowedOrigins = [
+  serverConfig.corsOrigin,
+  ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+  ...(!process.env.VERCEL ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : []),
+].filter((origin): origin is string => Boolean(origin && origin !== '*'));
+
 app.use(
   cors({
-    origin: serverConfig.corsOrigin === '*' ? true : [serverConfig.corsOrigin, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: serverConfig.corsOrigin === '*' ? true : allowedOrigins,
     methods: ['GET', 'POST'],
   })
 );
@@ -44,30 +50,36 @@ app.use('/api/assistant', (req, res, next) => {
 
 app.use('/api', buildApiRouter());
 
-// Serve built frontend in production if dist/ exists
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const clientDist = path.resolve(__dirname, '../../dist');
-app.use(express.static(clientDist));
-app.get('*', (_req, res, next) => {
-  if (_req.path.startsWith('/api')) {
-    next();
-    return;
-  }
-  res.sendFile(path.join(clientDist, 'index.html'), (err) => {
-    if (err) next();
+// Serve built frontend locally (on Vercel, the Vite frontend service handles static assets & SPA fallback)
+if (!process.env.VERCEL) {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const clientDist = path.resolve(__dirname, '../../dist');
+  app.use(express.static(clientDist));
+  app.get('*', (_req, res, next) => {
+    if (_req.path.startsWith('/api')) {
+      next();
+      return;
+    }
+    res.sendFile(path.join(clientDist, 'index.html'), (err) => {
+      if (err) next();
+    });
   });
-});
+}
 
 app.use((err: Error, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('[ServerError]', err.message);
   res.status(500).json({ error: 'An unexpected error occurred.' });
 });
 
-app.listen(serverConfig.port, () => {
-  const status = getPublicConfigStatus();
-  console.log(`\n  Sahayata Path API running at http://localhost:${serverConfig.port}`);
-  console.log(`  Data mode : ${status.dataModeLabel}`);
-  console.log(`  Gemini AI : ${status.geminiConfigured ? `Enabled (${status.geminiModel})` : 'Fallback grounded mode (no GEMINI_API_KEY)'}`);
-  console.log(`  myScheme  : ${status.mySchemeConfigured ? 'Configured' : 'Demo adapter active'}`);
-  console.log(`  Maps API  : ${status.mapsConfigured ? 'Configured' : 'Fallback official contact cards'}\n`);
-});
+if (!process.env.VERCEL) {
+  app.listen(serverConfig.port, () => {
+    const status = getPublicConfigStatus();
+    console.log(`\n  Sahayata Path API running at http://localhost:${serverConfig.port}`);
+    console.log(`  Data mode : ${status.dataModeLabel}`);
+    console.log(`  Gemini AI : ${status.geminiConfigured ? `Enabled (${status.geminiModel})` : 'Fallback grounded mode (no GEMINI_API_KEY)'}`);
+    console.log(`  myScheme  : ${status.mySchemeConfigured ? 'Configured' : 'Demo adapter active'}`);
+    console.log(`  Maps API  : ${status.mapsConfigured ? 'Configured' : 'Fallback official contact cards'}\n`);
+  });
+}
+
+export default app;
