@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy: #10243A;
+  --color-navy-deep: #0B1728;
+  --color-teal: #0E918A;
+  --color-teal-dark: #0A706A;
+  --color-teal-light: #DDF4EF;
+  --color-cream: #F8F6F0;
+  --color-amber-soft: #F2A65A;
+  --color-ink: #243244;
+  --color-muted: #667085;
+  --font-sans: "Inter", "Noto Sans Bengali", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: var(--color-cream);
+    scroll-behavior: smooth;
+  }
+
+  html[lang="bn"] {
+    font-family: "Noto Sans Bengali", "Inter", system-ui, sans-serif;
+  }
+
+  html[lang="hi"] {
+    font-family: "Noto Sans Devanagari", "Inter", system-ui, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Clear accessible focus ring for keyboard users */
+  :focus-visible {
+    outline: 2px solid #0E918A;
+    outline-offset: 2px;
+  }
+}
+
+/* Helper mode / larger accessible text */
+.helper-mode-active {
+  font-size: 112%;
+  line-height: 1.65;
+}
+
+.simple-lang-active p,
+.simple-lang-active li {
+  line-height: 1.7;
+  letter-spacing: 0.005em;
+}
+
+/* Subtle GPU-accelerated animated civic background */
+@keyframes civic-drift-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(18px, -22px, 0) rotate(2.5deg);
+  }
+}
+
+@keyframes civic-drift-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-20px, 16px, 0) rotate(-2deg);
+  }
+}
+
+@keyframes civic-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes civic-pulse-soft {
+  0%, 100% {
+    opacity: 0.22;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+.animate-civic-a {
+  animation: civic-drift-a 26s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-civic-b {
+  animation: civic-drift-b 32s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-civic-float {
+  animation: civic-float-slow 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-civic-pulse {
+  animation: civic-pulse-soft 9s ease-in-out infinite;
+  will-change: opacity;
+}
+
+/* Respect user reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .animate-civic-a,
+  .animate-civic-b,
+  .animate-civic-float,
+  .animate-civic-pulse {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Custom scrollbar (subtle) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F8F6F0;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Print styles: Crisp 1-page printable Sahayata Path checklist (B&W + color friendly) */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html, body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    font-size: 9.5pt !important;
+    line-height: 1.35 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-sheet {
+    box-shadow: none !important;
+    border: 1px solid #333 !important;
+    border-radius: 0 !important;
+    padding: 12px !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    background: #FFFFFF !important;
+    page-break-inside: avoid;
+  }
+
+  .print-sheet a {
+    color: #000000 !important;
+    text-decoration: underline !important;
+  }
+
+  .print-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+}
