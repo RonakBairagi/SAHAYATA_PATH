@@ -14,5 +14,5 @@
     "noUnusedLocals": false,
     "noUnusedParameters": false
   },
-  "include": ["server/**/*.ts", "src/types/**/*.ts", "src/data/schemes.ts", "src/data/offices.ts", "src/utils/eligibilityEngine.ts"]
+  "include": ["api/**/*.ts", "server/**/*.ts", "src/types/**/*.ts", "src/data/schemes.ts", "src/data/offices.ts", "src/utils/eligibilityEngine.ts"]
 }

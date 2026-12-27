@@ -132,6 +132,45 @@ Copy `.env.example` to `.env` (already listed in `.gitignore`):
 
 ---
 
+## Unified Vercel Deployment (Single Project)
+
+Sahayata Path deploys as **one unified Vercel project** (one domain, same-origin `/api/*`):
+
+- **Frontend:** Vite React SPA built to `dist/`
+- **Backend:** Express API exposed via a single Vercel Node.js Serverless Function at `api/index.ts` (wrapping the stateless app in `server/app.ts`)
+- **Routing:** `vercel.json` routes `/api` and `/api/(.*)` to `/api/index` **before** falling back `/(.*)` to `/index.html`
+
+### Required Vercel Project Settings
+1. **Repository:** `https://github.com/RonakBairagi/SAHAYATA_PATH.git`
+2. **Production Branch:** `main`
+3. **Root Directory:** `New folder (22)` *(critical — the GitHub repo root currently also contains an unrelated folder `New folder (19)`)*
+4. **Framework Preset:** `Vite` *(auto-applied from `vercel.json`)*
+5. **Build Command:** `npm run build` *(configured in `vercel.json`)*
+6. **Output Directory:** `dist` *(configured in `vercel.json`)*
+7. **Environment Variables** (*Settings → Environment Variables* — optional, app falls back cleanly if unset):
+   - `GEMINI_API_KEY` — enables live `@google/genai` Sahayata Assistant (server-side only)
+   - `GEMINI_MODEL` — optional (defaults to `gemini-2.5-flash`)
+   - `MYSCHEME_CLIENT_ID`, `MYSCHEME_API_KEY`, `MYSCHEME_API_BASE_URL` — optional future myScheme / API Setu adapter
+   - `GOOGLE_MAPS_API_KEY` — optional future Google Maps embed flag
+
+### API Routes Overview
+| Method | Endpoint | Purpose |
+|---|---|---|
+| `GET` | `/api/health` | Service health & active integration mode (`demo` vs live flags) |
+| `GET` | `/api/schemes` | Search & filter curated schemes (`q`, `category`, `state`, `beneficiary`, `jurisdiction`, `sort`) |
+| `GET` | `/api/schemes/:id` | Single scheme details + linked office contacts |
+| `POST` | `/api/schemes/:id/fit-check` | Deterministic fit-check evaluation (`MAY_FIT`, `CHECK_ONE_MORE_CONDITION`, `NOT_ENOUGH_INFORMATION`) |
+| `GET` | `/api/offices` | Verified official portals/helplines & local-confirmation flags |
+| `POST` | `/api/assistant/chat` | Grounded Q&A (`@google/genai` with Zod-validated tools or local fallback) |
+| `POST` | `/api/assistant/summarize` | Plain-language summary of user-supplied official notice text |
+
+### Serverless Architecture Notes
+- Frontend calls **relative same-origin paths** (`/api/*`) — zero hardcoded backend domains in production.
+- No local filesystem writes or persistent database required; non-sensitive checklist progress stays in browser `localStorage`.
+- Assistant rate-limiting (`requestCounts`) is **best-effort per warm function instance** and intentionally stateless across cold starts.
+
+---
+
 ## Live vs Demo Mode Integrations
 
 - **Live / Deterministic:** Guided Fit-Check Engine, Document Match Checklist, 1-Page Printable Checklist, Blank Template, Personal Follow-up Tracker, Voice Access (browser-dependent), Multilingual UI.
