@@ -143,7 +143,7 @@ Sahayata Path deploys as **one unified Vercel project** (one domain, same-origin
 ### Required Vercel Project Settings
 1. **Repository:** `https://github.com/RonakBairagi/SAHAYATA_PATH.git`
 2. **Production Branch:** `main`
-3. **Root Directory:** `New folder (22)` *(critical — the GitHub repo root currently also contains an unrelated folder `New folder (19)`)*
+3. **Root Directory:** `./` *(repository root — Sahayata Path is now cleanly at root with zero spaces in paths)*
 4. **Framework Preset:** `Vite` *(auto-applied from `vercel.json`)*
 5. **Build Command:** `npm run build` *(configured in `vercel.json`)*
 6. **Output Directory:** `dist` *(configured in `vercel.json`)*
